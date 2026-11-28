@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>TOXICO — Донат Магазин</title>
+  <style>
+    :root { --bg:#070811; --card:#121426; --card2:#1b1e38; --brd:rgba(139,92,246,0.25); --txt:#fff; --mut:#8e96b8; --grad:linear-gradient(135deg,#8b5cf6,#06b6d4); --grn:linear-gradient(135deg,#10b981,#059669); }
+    body.light { --bg:#f1f4f9; --card:#fff; --card2:#f8fafc; --brd:rgba(139,92,246,0.2); --txt:#0f172a; --mut:#64748b; }
+    * { box-sizing:border-box; margin:0; padding:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; -webkit-tap-highlight-color:transparent; }
+    body { background:var(--bg); color:var(--txt); padding-bottom:90px; min-height:100vh; }
+    #splash { position:fixed; inset:0; background:#070811; z-index:9999; display:flex; flex-direction:column; align-items:center; justify-content:center; animation:spOut 0.4s ease 1.2s forwards; }
+    .sp-t { font-size:44px; font-weight:900; letter-spacing:6px; background:var(--grad); -webkit-background-clip:text; -webkit-text-fill-color:transparent; animation:zoom 0.5s ease-out; }
+    .sp-s { font-size:12px; color:#38bdf8; letter-spacing:2px; margin-top:8px; }
+    @keyframes zoom { from { transform:scale(0.8); opacity:0; } to { transform:scale(1); opacity:1; } }
+    @keyframes spOut { to { opacity:0; visibility:hidden; pointer-events:none; } }
+    .wrap { max-width:480px; margin:0 auto; padding:16px; }
+    header { display:flex; justify-content:space-between; align-items:center; margin-bottom:18px; }
+    .logo { font-size:24px; font-weight:900; letter-spacing:1px; background:var(--grad); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+    .p-bal { background:rgba(16,185,129,0.15); border:1px solid #10b981; color:#34d399; padding:6px 12px; border-radius:20px; font-size:13px; font-weight:800; cursor:pointer; }
+    .p-time { background:var(--card); border:1px solid var(--brd); color:#38bdf8; padding:6px 11px; border-radius:20px; font-size:12px; font-weight:700; }
+    .g-card { border-radius:20px; padding:18px; margin-bottom:14px; display:flex; align-items:center; justify-content:space-between; border:1px solid rgba(255,255,255,0.12); cursor:pointer; color:#fff; }
+    .g-ff { background:linear-gradient(135deg,#ea580c,#7c2d12 60%,#1a1528); }
+    .g-pubg { background:linear-gradient(135deg,#0284c7,#1e3a8a 60%,#16182c); }
+    .g-tg { background:linear-gradient(135deg,#7c3aed,#0d9488 65%,#121629); }
+    .g-ico { width:54px; height:54px; border-radius:15px; background:rgba(0,0,0,0.3); display:flex; align-items:center; justify-content:center; font-size:28px; }
+    .g-tag { background:rgba(0,0,0,0.35); font-size:10px; font-weight:800; padding:3px 8px; border-radius:6px; display:inline-block; margin-bottom:4px; color:#bae6fd; }
+    .g-btn { background:rgba(255,255,255,0.2); padding:8px 13px; border-radius:12px; font-size:13px; font-weight:800; }
+    .grid { display:grid; grid-template-columns:repeat(2,1fr); gap:12px; }
+    .i-card { background:var(--card); border:1px solid var(--brd); border-radius:18px; padding:16px; text-align:center; display:flex; flex-direction:column; justify-content:space-between; }
+    .i-img { width:50px; height:50px; margin:0 auto 8px; border-radius:14px; background:var(--card2); display:flex; align-items:center; justify-content:center; font-size:26px; }
+    .i-price { color:#38bdf8; font-size:18px; font-weight:900; margin:6px 0 12px; }
+    .btn-p { background:var(--grad); color:#fff; border:none; padding:13px; border-radius:14px; font-weight:800; font-size:15px; width:100%; cursor:pointer; }
+    .btn-g { background:var(--grn); color:#fff; border:none; padding:13px; border-radius:14px; font-weight:800; font-size:15px; width:100%; cursor:pointer; }
+    .btn-d { background:var(--card2); color:var(--txt); border:1px solid var(--brd); padding:12px; border-radius:14px; font-weight:700; font-size:14px; width:100%; cursor:pointer; }
+    .box { background:var(--card); border:1px solid var(--brd); border-radius:18px; padding:15px; margin-bottom:12px; }
+    .sw { padding:6px 12px; border-radius:10px; border:none; font-size:13px; font-weight:700; background:var(--card2); color:var(--txt); cursor:pointer; }
+    .sw.active { background:var(--grad); color:#fff; }
+    .modal { position:fixed; inset:0; background:rgba(0,0,0,0.85); display:none; align-items:flex-start; justify-content:center; padding:24px 16px; z-index:100; overflow-y:auto; }
+    .modal.open { display:flex; }
+    .m-card { background:#121426; color:#fff; border:1px solid #06b6d4; border-radius:22px; padding:20px; width:100%; max-width:400px; }
+    .inp { width:100%; padding:13px; border-radius:12px; border:1px solid rgba(255,255,255,0.14); background:#070811; color:#fff; margin:6px 0 14px; font-size:14px; outline:none; }
+    .sber { background:rgba(16,185,129,0.12); border:1px solid #10b981; border-radius:16px; padding:14px; margin:14px 0; }
+    .drop { border:2px dashed rgba(6,182,212,0.5); border-radius:16px; padding:20px; text-align:center; cursor:pointer; margin-bottom:14px; display:block; font-weight:700; }
+    nav { position:fixed; bottom:0; left:0; right:0; background:var(--card); border-top:1px solid var(--brd); display:flex; justify-content:space-around; padding:10px 0; z-index:50; }
+    .n-btn { background:none; border:none; color:var(--mut); font-size:11px; font-weight:700; display:flex; flex-direction:column; align-items:center; gap:4px; cursor:pointer; }
+    .n-btn.active { color:#38bdf8; }
+    .tab { display:none; }
+    .tab.active { display:block; }
+  </style>
+</head>
+<body>
+  <div id="splash"><div class="sp-t">TOXICO</div><div class="sp-s">ДОНАТ МАГАЗИН 24/7</div></div>
+
+  <div class="wrap">
+    <header>
+      <div class="logo">TOXICO</div>
+      <div style="display:flex; gap:8px;">
+        <div class="p-bal" onclick="openTopup()">💰 <span id="h-bal">0 ₽</span> +</div>
+        <div class="p-time">⚡ 5–15 мин</div>
+      </div>
+    </header>
+
+    <div id="t-home" class="tab active">
+      <div id="v-games">
+        <p id="lbl-choose" style="font-size:16px; font-weight:700; margin-bottom:14px;">Выберите игру или сервис:</p>
+        <div class="g-card g-ff" onclick="openGame('ff')">
+          <div style="display:flex; align-items:center; gap:14px;"><div class="g-ico">🔥</div><div><span class="g-tag">ХИТ ПРОДАЖ</span><div style="font-size:19px; font-weight:900;">Free Fire</div><div style="font-size:12px; opacity:0.85;">Алмазы по Player ID</div></div></div>
+          <div class="g-btn">Открыть ›</div>
+        </div>
+        <div class="g-card g-pubg" onclick="openGame('pubg')">
+          <div style="display:flex; align-items:center; gap:14px;"><div class="g-ico">🪖</div><div><span class="g-tag">5–10 МИН</span><div style="font-size:19px; font-weight:900;">PUBG Mobile</div><div style="font-size:12px; opacity:0.85;">Пополнение UC по ID</div></div></div>
+          <div class="g-btn">Открыть ›</div>
+        </div>
+        <div class="g-card g-tg" onclick="openGame('stars')">
+          <div style="display:flex; align-items:center; gap:14px;"><div class="g-ico">⭐</div><div><span class="g-tag">БЕЗ ВХОДА</span><div style="font-size:19px; font-weight:900;">Telegram Звёзды</div><div style="font-size:12px; opacity:0.85;">Звёзды по @username</div></div></div>
+          <div class="g-btn">Открыть ›</div>
+        </div>
+      </div>
+      <div id="v-items" style="display:none;">
+        <button onclick="backGames()" style="background:none; border:none; color:#38bdf8; font-weight:700; font-size:15px; margin-bottom:14px; cursor:pointer;">← Все игры</button>
+        <h2 id="g-head" style="margin-bottom:14px;"></h2>
+        <div class="grid" id="i-grid"></div>
+      </div>
+    </div>
+
+    <div id="t-orders" class="tab">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+        <h2 id="lbl-orders">Мои заказы</h2>
+        <button onclick="syncTg(); drawOrders();" style="background:var(--card); border:1px solid var(--brd); color:#38bdf8; padding:7px 10px; border-radius:10px; cursor:pointer;">🔄</button>
+      </div>
+      <div id="o-list"></div>
+    </div>
+
+    <div id="t-profile" class="tab">
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:12px;">
+        <div class="box" style="margin:0;"><div style="font-size:11px; color:var(--mut); font-weight:700;" id="lbl-st1">ЗАКАЗОВ</div><div style="font-size:22px; font-weight:900; margin-top:4px;">📦 <span id="s-cnt">0</span></div></div>
+        <div class="box" style="margin:0;"><div style="font-size:11px; color:var(--mut); font-weight:700;" id="lbl-st2">ПОТРАЧЕНО</div><div style="font-size:22px; font-weight:900; margin-top:4px;">💰 <span id="s-sp">0 ₽</span></div></div>
+      </div>
+      <div class="box" style="display:flex; justify-content:space-between; align-items:center;">
+        <div><div style="font-size:11px; color:var(--mut); font-weight:700;" id="lbl-st3">ВАШ БАЛАНС</div><div style="font-size:22px; font-weight:900; color:#10b981; margin-top:4px;" id="p-bal">0 ₽</div></div>
+        <button class="btn-g" id="btn-top" style="width:auto; padding:10px 16px;" onclick="openTopup()">+ Пополнить</button>
+      </div>
+      <button class="btn-p" id="btn-shop" style="margin-bottom:14px;" onclick="goTab('home')">Перейти к покупкам</button>
+      <div class="box" style="padding:6px 16px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; padding:12px 0; border-bottom:1px solid var(--brd);"><span id="lbl-curr">💱 Валюта</span><div style="display:flex; gap:6px;"><button class="sw active" id="c-RUB" onclick="setCurr('RUB')">₽ RUB</button><button class="sw" id="c-TJS" onclick="setCurr('TJS')">TJS</button></div></div>
+        <div style="display:flex; justify-content:space-between; align-items:center; padding:12px 0; border-bottom:1px solid var(--brd);"><span id="lbl-lang">🌐 Язык</span><div style="display:flex; gap:6px;"><button class="sw" id="l-tj" onclick="setLang('tj')">Тоҷикӣ</button><button class="sw active" id="l-ru" onclick="setLang('ru')">Русский</button></div></div>
+        <div style="display:flex; justify-content:space-between; align-items:center; padding:12px 0; border-bottom:1px solid var(--brd);"><span id="lbl-dark">🌙 Тёмный режим</span><input type="checkbox" id="chk-t" checked onchange="togTheme()" style="width:20px; height:20px; accent-color:#06b6d4;"></div>
+        <div onclick="window.open('https://t.me')" style="display:flex; justify-content:space-between; align-items:center; padding:12px 0; cursor:pointer;"><span id="lbl-sup">💬 Поддержка</span><span>›</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal" id="m-1">
+    <div class="m-card">
+      <div style="display:flex; justify-content:space-between; margin-bottom:14px;"><h3 id="m1-h">Данные получателя</h3><button onclick="closeM()" style="background:none; border:none; color:#8e96b8; font-size:22px;">✕</button></div>
+      <label style="font-size:13px; color:#38bdf8;">Player ID / @username:</label>
+      <input type="text" class="inp" id="f-pid" placeholder="1234567890">
+      <label id="m1-l2" style="font-size:13px; color:#38bdf8;">Ваш Telegram:</label>
+      <input type="text" class="inp" id="f-tg" placeholder="@username">
+      <button class="btn-p" id="m1-b1" style="margin-bottom:8px;" onclick="toM2()">Перейти к оплате →</button>
+      <button class="btn-d" id="m1-b2" onclick="closeM()">Отмена</button>
+    </div>
+  </div>
+
+  <div class="modal" id="m-2">
+    <div class="m-card">
+      <div style="display:flex; justify-content:space-between; margin-bottom:14px;"><h3 id="m2-h">Оплата заказа</h3><button onclick="closeM()" style="background:none; border:none; color:#8e96b8; font-size:22px;">✕</button></div>
+      <div id="m2-top" style="display:none;">
+        <input type="number" class="inp" id="f-sum" placeholder="Сумма пополнения" oninput="updM2()">
+        <input type="text" class="inp" id="f-ttg" placeholder="Ваш @username в Telegram">
+      </div>
+      <div id="m2-txt" style="font-size:14px; line-height:1.6;"></div>
+      <div class="sber">
+        <div style="display:flex; justify-content:space-between; font-size:11px; font-weight:800; color:#34d399; margin-bottom:8px;"><span>🟢 СБЕРБАНК • СБП</span><span id="m2-fast">БЫСТРЫЙ ПЕРЕВОД</span></div>
+        <div style="display:flex; justify-content:space-between; align-items:center;"><b style="font-size:17px;">+7 930 990-20-13</b><button id="m2-cp" onclick="copyP()" style="background:#10b981; color:#fff; border:none; padding:7px 14px; border-radius:10px; font-weight:700; cursor:pointer;">Копировать</button></div>
+      </div>
+      <button class="btn-p" id="btn-bal" style="margin-bottom:8px;" onclick="payBal()">💎 Оплатить с баланса</button>
+      <button class="btn-g" id="m2-ok" style="margin-bottom:8px;" onclick="toM3()">✅ Я оплатил заказ</button>
+      <button class="btn-d" id="m2-bk" onclick="backM1()">← Назад</button>
+    </div>
+  </div>
+
+  <div class="modal" id="m-3">
+    <div class="m-card">
+      <div style="display:flex; justify-content:space-between; margin-bottom:14px;"><h3 id="m3-h">Отправка чека</h3><button onclick="closeM()" style="background:none; border:none; color:#8e96b8; font-size:22px;">✕</button></div>
+      <label class="drop" for="f-pic"><span id="lbl-pic">📎 Выбрать фото чека</span><input type="file" id="f-pic" accept="image/*" style="display:none;" onchange="onPic()"></label>
+      <button class="btn-p" id="btn-snd" style="margin-bottom:8px;" onclick="sendCh()">📤 Отправить фото чека</button>
+      <button class="btn-d" id="m3-bk" onclick="backM2()">← Назад</button>
+    </div>
+  </div>
+
+  <div class="modal" id="m-4">
+    <div class="m-card" style="text-align:center; padding:26px 18px;">
+      <div style="font-size:50px; margin-bottom:10px;">🎉</div>
+      <h2 id="m4-h" style="color:#10b981; margin-bottom:8px;">Спасибо за заказ!</h2>
+      <p id="m4-p" style="font-size:14px; color:#cbd5e1; margin-bottom:18px;">Чек отправлен на проверку. Пополнение придёт за 5–15 минут!</p>
+      <button class="btn-p" id="m4-b" onclick="closeM(); goTab('orders'); syncTg();">Перейти в мои заказы</button>
+    </div>
+  </div>
+
+  <nav>
+    <button class="n-btn active" id="n-home" onclick="goTab('home')"><span style="font-size:20px;">⊞</span><b id="nv-1">Главная</b></button>
+    <button class="n-btn" id="n-orders" onclick="goTab('orders')"><span style="font-size:20px;">🕒</span><b id="nv-2">Заказы</b></button>
+    <button class="n-btn" id="n-profile" onclick="goTab('profile')"><span style="font-size:20px;">👤</span><b id="nv-3">Профиль</b></button>
+  </nav>
+<script>
+  const TG_TOKEN = '9297189109:AAHirDk8vRiDoIFm6fiSbWd-lhhXg8Cmf3Y';
+  const TG_CHAT_ID = '7960481843';
+  const RATE = 8.87;
+
+  fetch(`https://telegram.org{TG_TOKEN}/deleteWebhook`).catch(()=>{});
+
+  const DB = {
+    ff: { title: 'Free Fire', ico: '💎', items: [{ n: '110 Алмазов', tj: '110 Алмос', p: 90 }, { n: '341 Алмаз', tj: '341 Алмос', p: 260 }, { n: '572 Алмаза', tj: '572 Алмос', p: 410 }, { n: '1166 Алмазов', tj: '1166 Алмос', p: 741 }, { n: '6160 Алмазов', tj: '6160 Алмос', p: 3653 }, { n: 'Ваучер неделя', tj: 'Ваучер ҳафтаина', p: 175 }, { n: 'Ваучер месяц', tj: 'Ваучер моҳона', p: 610 }] },
+    pubg: { title: 'PUBG Mobile', ico: '💵', items: [{ n: '60 UC', tj: '60 UC', p: 95 }, { n: '325 UC', tj: '325 UC', p: 470 }, { n: '660 UC', tj: '660 UC', p: 930 }, { n: '1800 UC', tj: '1800 UC', p: 2350 }] },
+    stars: { title: 'Telegram Звёзды', ico: '⭐', items: [{ n: '50 Звёзд', tj: '50 Ситора', p: 80 }, { n: '100 Звёзд', tj: '100 Ситора', p: 168 }, { n: '250 Звёзд', tj: '250 Ситора', p: 387 }, { n: '500 Звёзд', tj: '500 Ситора', p: 684 }, { n: '1000 Звёзд', tj: '1000 Ситора', p: 1481 }] }
+  };
+
+  let st = {
+    curr: localStorage.getItem('tx_curr') || 'RUB',
+    bal: parseFloat(localStorage.getItem('tx_bal')) || 0,
+    orders: JSON.parse(localStorage.getItem('tx_orders') || '[]'),
+    light: localStorage.getItem('tx_light') === '1',
+    lang: localStorage.getItem('tx_lang') || 'ru'
+  };
+  let curG = null, curIt = null, ordId = 0, isTop = false;
+
+  function fmt(r) { const v = Number(r) || 0; return st.curr === 'RUB' ? Math.round(v) + ' ₽' : (v / RATE).toFixed(1).replace(/\.0$/, '') + ' TJS'; }
+
+  function updUI() {
+    document.getElementById('h-bal').innerText = fmt(st.bal);
+    document.getElementById('p-bal').innerText = fmt(st.bal);
+    document.getElementById('s-cnt').innerText = st.orders.length;
+    const sp = st.orders.filter(o => (o.st || o.status) === 'ok' && !(o.top || o.isTopup)).reduce((a, b) => a + (Number(b.p || b.priceRub) || 0), 0);
+    document.getElementById('s-sp').innerText = fmt(sp);
+    document.getElementById('c-RUB').classList.toggle('active', st.curr === 'RUB');
+    document.getElementById('c-TJS').classList.toggle('active', st.curr === 'TJS');
+    if (curG) drawItems(curG);
+    drawOrders();
+  }
+
+  function setCurr(c) { st.curr = c; localStorage.setItem('tx_curr', c); updUI(); }
+  function goTab(t) { document.querySelectorAll('.tab').forEach(e => e.classList.remove('active')); document.querySelectorAll('.n-btn').forEach(e => e.classList.remove('active')); document.getElementById('t-' + t).classList.add('active'); document.getElementById('n-' + t).classList.add('active'); }
+  function openGame(g) { curG = g; document.getElementById('v-games').style.display = 'none'; document.getElementById('v-items').style.display = 'block'; document.getElementById('g-head').innerText = DB[g].title; drawItems(g); }
+  function backGames() { curG = null; document.getElementById('v-games').style.display = 'block'; document.getElementById('v-items').style.display = 'none'; }
+
+  function drawItems(g) {
+    const box = document.getElementById('i-grid'); box.innerHTML = '';
+    const bt = st.lang === 'tj' ? 'Харидан' : 'Купить';
+    DB[g].items.forEach((it, i) => {
+      const title = st.lang === 'tj' ? it.tj : it.n;
+      box.innerHTML += `<div class="i-card"><div><div class="i-img">${DB[g].ico}</div><div style="font-weight:800;font-size:14px;">${title}</div><div class="i-price">${fmt(it.p)}</div></div><button class="btn-p" style="padding:10px;font-size:14px;" onclick="buy('${g}',${i})">${bt}</button></div>`;
+    });
+  }
+
+  function buy(g, i) { curIt = { ...DB[g].items[i], g: DB[g].title }; isTop = false; ordId = Math.floor(10000 + Math.random() * 90000); document.getElementById('m-1').classList.add('open'); }
+  function closeM() { document.querySelectorAll('.modal').forEach(m => m.classList.remove('open')); }
+
+  function toM2() {
+    if (!document.getElementById('f-pid').value.trim()) return alert(st.lang === 'tj' ? 'Player ID-ро ворид кунед!' : 'Введите Player ID!');
+    closeM(); document.getElementById('m2-top').style.display = 'none'; document.getElementById('btn-bal').style.display = 'block';
+    document.getElementById('m2-h').innerText = st.lang === 'tj' ? 'Пардохти фармоиш' : 'Оплата заказа';
+    updM2(); document.getElementById('m-2').classList.add('open');
+  }
+
+  function openTopup() {
+    isTop = true; ordId = Math.floor(10000 + Math.random() * 90000); closeM();
+    document.getElementById('m2-h').innerText = st.lang === 'tj' ? 'Пур кардани баланс' : 'Пополнение баланса';
+    document.getElementById('m2-top').style.display = 'block'; document.getElementById('btn-bal').style.display = 'none';
+    document.getElementById('f-sum').value = ''; updM2(); document.getElementById('m-2').classList.add('open');
+  }
+
+  function updM2() {
+    const b = document.getElementById('m2-txt'), tj = st.lang === 'tj';
+    if (!isTop) {
+      const itName = tj ? curIt.tj : curIt.n;
+      b.innerHTML = `<b>${tj ? 'Фармоиш' : 'Заказ'} №${ordId} • ${curIt.g} (${itName})</b><br>ID: <b>${document.getElementById('f-pid').value.trim()}</b><br>${tj ? 'Маблағ' : 'Сумма'}: <b style="color:#38bdf8;">${fmt(curIt.p)}</b>`;
+    } else {
+      b.innerHTML = `<b>${tj ? 'Пуркунӣ' : 'Пополнение'} №${ordId}</b><br>${tj ? 'Маблағ' : 'Сумма'}: <b style="color:#38bdf8;">${parseFloat(document.getElementById('f-sum').value) || 0} ${st.curr}</b>`;
+    }
+  }
+  function copyP() { navigator.clipboard.writeText('+79309902013'); alert(st.lang === 'tj' ? 'Нусхабардорӣ шуд!' : 'Скопировано!'); }
+  function backM1() { closeM(); if (!isTop) document.getElementById('m-1').classList.add('open'); }
+  function backM2() { closeM(); document.getElementById('m-2').classList.add('open'); }
+  function onPic() { const f = document.getElementById('f-pic').files.item(0); if (f) document.getElementById('lbl-pic').innerText = '✅ ' + f.name; }
+
+  function toM3() {
+    if (isTop && !parseFloat(document.getElementById('f-sum').value)) return alert(st.lang === 'tj' ? 'Маблағро ворид кунед!' : 'Введите сумму!');
+    closeM(); document.getElementById('f-pic').value = '';
+    document.getElementById('lbl-pic').innerText = st.lang === 'tj' ? '📎 Интихоби акси чек' : '📎 Выбрать фото чека';
+    document.getElementById('m-3').classList.add('open');
+  }
+
+  async function payBal() {
+    const pid = document.getElementById('f-pid').value.trim(), tg = document.getElementById('f-tg').value.trim() || '—';
+    if (st.bal < curIt.p) return alert(st.lang === 'tj' ? 'Дар баланс маблағ кофӣ нест!' : 'Недостаточно средств на балансе!');
+    st.bal -= curIt.p; localStorage.setItem('tx_bal', st.bal);
+    addO(ordId, curIt.g, curIt.n, curIt.p, pid, 'ok', false);
+    await fetch(`https://telegram.org{TG_TOKEN}/sendMessage`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ chat_id: TG_CHAT_ID, parse_mode: 'HTML', text: `💎 <b>ЗАКАЗ №${ordId} (ОПЛАЧЕНО С БАЛАНСА)</b>\n🎮 ${curIt.g} — ${curIt.n}\n💰 ${fmt(curIt.p)}\n🆔 <code>${pid}</code>\n📱 ${tg}` })
+    });
+    closeM(); updUI(); document.getElementById('m-4').classList.add('open');
+  }
+
+  function sendCh() {
+    const file = document.getElementById('f-pic').files.item(0);
+    if (!file) return alert(st.lang === 'tj' ? 'Акси чекро интихоб кунед!' : 'Выберите фото чека!');
+    const btn = document.getElementById('btn-snd'); btn.disabled = true; btn.innerText = '⏳...';
+
+    let cap = '';
+    if (isTop) {
+      const v = parseFloat(document.getElementById('f-sum').value), tg = document.getElementById('f-ttg').value.trim() || '—';
+      const rub = st.curr === 'RUB' ? v : Math.round(v * RATE);
+      cap = `💰 <b>ПОПОЛНЕНИЕ БАЛАНСА №${ordId}</b>\n💵 Сумма: <b>${v} ${st.curr}</b> (~${rub} ₽)\n📱 Telegram: ${tg}`;
+      addO(ordId, 'Баланс', `Пополнение (${v} ${st.curr})`, rub, tg, 'wait', true);
+    } else {
+      const pid = document.getElementById('f-pid').value.trim(), tg = document.getElementById('f-tg').value.trim() || '—';
+      cap = `🔥 <b>НОВЫЙ ЗАКАЗ №${ordId}</b>\n🎮 Товар: <b>${curIt.g} — ${curIt.n}</b>\n💵 Оплата: <b>${fmt(curIt.p)}</b>\n🆔 ID: <code>${pid}</code>\n📱 Telegram: ${tg}`;
+      addO(ordId, curIt.g, curIt.n, curIt.p, pid, 'wait', false);
+    }
+
+    const kb = JSON.stringify({ inline_keyboard: [[{ text: '✅ Подтвердить', callback_data: `ok_${ordId}` }, { text: '❌ Отменить', callback_data: `no_${ordId}` }]] });
+    const reader = new FileReader();
+    reader.onload = function(ev) {
+      const img = new Image();
+      img.onload = function() {
+        const canvas = document.createElement('canvas');
+        const scale = Math.min(1, 900 / img.width);
+        canvas.width = img.width * scale; canvas.height = img.height * scale;
+        canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+
+        canvas.toBlob(async function(blob) {
+          const fd = new FormData();
+          fd.append('chat_id', TG_CHAT_ID); fd.append('photo', blob, 'receipt.jpg');
+          fd.append('caption', cap); fd.append('parse_mode', 'HTML'); fd.append('reply_markup', kb);
+
+          try {
+            const res = await fetch(`https://telegram.org{TG_TOKEN}/sendPhoto`, { method: 'POST', body: fd });
+            const d = await res.json();
+            btn.disabled = false; btn.innerText = st.lang === 'tj' ? '📤 Фиристодани акси чек' : '📤 Отправить фото чека';
+            if (d.ok) { closeM(); updUI(); document.getElementById('m-4').classList.add('open'); }
+            else alert('Telegram: ' + d.description);
+          } catch (e) {
+            btn.disabled = false; btn.innerText = st.lang === 'tj' ? '📤 Фиристодани акси чек' : '📤 Отправить фото чека';
+            alert('Загрузите сайт на GitHub Pages или откройте в Google Chrome.');
+          }
+        }, 'image/jpeg', 0.8);
+      };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+  async function syncTg() {
+    try {
+      const off = localStorage.getItem('tx_off') || 0;
+      const r = await fetch(`https://telegram.org{TG_TOKEN}/getUpdates?offset=${off}`);
+      const d = await r.json(); if (!d.ok || !d.result.length) return;
+      let chg = false;
+      for (const u of d.result) {
+        localStorage.setItem('tx_off', u.update_id + 1);
+        if (u.callback_query && u.callback_query.data) {
+          const [act, num] = u.callback_query.data.split('_');
+          const o = st.orders.find(x => String(x.id || x.num) === num);
+          if (o && (o.st || o.status) === 'wait') {
+            o.st = o.status = act === 'ok' ? 'ok' : 'no';
+            if (act === 'ok' && (o.top || o.isTopup)) { st.bal += Number(o.p || o.priceRub) || 0; localStorage.setItem('tx_bal', st.bal); }
+            chg = true;
+            fetch(`https://telegram.org{TG_TOKEN}/editMessageCaption`, {
+              method: 'POST', headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ chat_id: TG_CHAT_ID, message_id: u.callback_query.message.message_id, caption: u.callback_query.message.caption + (act === 'ok' ? '\n\n✅ <b>ПОДТВЕРЖДЕНО</b>' : '\n\n❌ <b>ОТМЕНЕНО</b>'), parse_mode: 'HTML' })
+            });
+          }
+        }
+      }
+      if (chg) { localStorage.setItem('tx_orders', JSON.stringify(st.orders)); updUI(); }
+    } catch (e) {}
+  }
+
+  function addO(id, g, n, p, pid, stt, top) {
+    const d = new Date();
+    const dt = d.toLocaleDateString('ru-RU') + ' • ' + d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    st.orders.unshift({ id, g, n, p, pid, st: stt, top, dt });
+    localStorage.setItem('tx_orders', JSON.stringify(st.orders));
+  }
+
+  function drawOrders() {
+    const b = document.getElementById('o-list'), tj = st.lang === 'tj';
+    if (!st.orders.length) { b.innerHTML = `<div class="box" style="text-align:center;color:var(--mut);">${tj ? 'Фармоишҳо нестанд' : 'Заказов пока нет'}</div>`; return; }
+    b.innerHTML = '';
+    st.orders.forEach(o => {
+      const id = o.id || o.num || '000', g = o.g || o.game || 'Заказ', n = o.n || o.name || '', p = o.p || o.priceRub || 0, stVal = o.st || o.status || 'wait';
+      let s = `<span style="color:#fbbf24;font-size:12px;font-weight:700;">⏳ ${tj ? 'Дар санҷиш' : 'Ожидает проверки'}</span>`;
+      if (stVal === 'ok') s = `<span style="color:#34d399;font-size:12px;font-weight:700;">✅ ${tj ? 'Муваффақ' : 'Успешно'}</span>`;
+      if (stVal === 'no') s = `<span style="color:#f87171;font-size:12px;font-weight:700;">❌ ${tj ? 'Бекор шуд' : 'Отменён'}</span>`;
+      b.innerHTML += `<div class="box"><div style="display:flex;justify-content:space-between;font-size:12px;color:var(--mut);margin-bottom:6px;"><b style="color:#c4b5fd;">№${id}</b><span>${o.dt || ''}</span></div><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;"><div><b>${g}</b><div style="font-size:13px;color:var(--mut);">${n}</div></div><b style="color:#38bdf8;font-size:17px;">${fmt(p)}</b></div><div style="display:flex;justify-content:space-between;border-top:1px solid var(--brd);padding-top:8px;font-size:13px;"><span>ID: <b>${o.pid || '—'}</b></span>${s}</div></div>`;
+    });
+  }
+
+  function setLang(l) {
+    st.lang = l; localStorage.setItem('tx_lang', l);
+    document.getElementById('l-ru').classList.toggle('active', l === 'ru');
+    document.getElementById('l-tj').classList.toggle('active', l === 'tj');
+    const tj = l === 'tj';
+    document.getElementById('lbl-choose').innerText = tj ? 'Бозӣ ё хизматрасониро интихоб кунед:' : 'Выберите игру или сервис:';
+    document.querySelectorAll('.g-btn').forEach(e => e.innerText = tj ? 'Кушодан ›' : 'Открыть ›');
+    document.getElementById('lbl-orders').innerText = tj ? 'Фармоишҳои ман' : 'Мои заказы';
+    document.getElementById('lbl-st1').innerText = tj ? 'ФАРМОИШҲО' : 'ЗАКАЗОВ';
+    document.getElementById('lbl-st2').innerText = tj ? 'ХАРҶ ШУДААСТ' : 'ПОТРАЧЕНО';
+    document.getElementById('lbl-st3').innerText = tj ? 'БАЛАНСИ ШУМО' : 'ВАШ БАЛАНС';
+    document.getElementById('btn-top').innerText = tj ? '+ Пур кардан' : '+ Пополнить';
+    document.getElementById('btn-shop').innerText = tj ? 'Гузаштан ба харид' : 'Перейти к покупкам';
+    document.getElementById('lbl-curr').innerText = tj ? '💱 Асъор' : '💱 Валюта';
+    document.getElementById('lbl-lang').innerText = tj ? '🌐 Забон' : '🌐 Язык';
+    document.getElementById('lbl-dark').innerText = tj ? '🌙 Реҷаи торик' : '🌙 Тёмный режим';
+    document.getElementById('lbl-sup').innerText = tj ? '💬 Дастгирӣ' : '💬 Поддержка';
+    document.getElementById('m1-h').innerText = tj ? 'Маълумоти қабулкунанда' : 'Данные получателя';
+    document.getElementById('m1-l2').innerText = tj ? 'Telegram-и шумо:' : 'Ваш Telegram:';
+    document.getElementById('m1-b1').innerText = tj ? 'Гузаштан ба пардохт →' : 'Перейти к оплате →';
+    document.getElementById('m1-b2').innerText = tj ? 'Бекор кардан' : 'Отмена';
+    document.getElementById('m2-fast').innerText = tj ? 'ИНТИҚОЛИ ФАВРӢ' : 'БЫСТРЫЙ ПЕРЕВОД';
+    document.getElementById('m2-cp').innerText = tj ? 'Нусхабардорӣ' : 'Копировать';
+    document.getElementById('btn-bal').innerText = tj ? '💎 Пардохт аз баланс' : '💎 Оплатить с баланса';
+    document.getElementById('m2-ok').innerText = tj ? '✅ Ман пардохт кардам' : '✅ Я оплатил заказ';
+    document.getElementById('m2-bk').innerText = tj ? '← Қафо' : '← Назад';
+    document.getElementById('m3-h').innerText = tj ? 'Фиристодани чек' : 'Отправка чека';
+    document.getElementById('btn-snd').innerText = tj ? '📤 Фиристодани акси чек' : '📤 Отправить фото чека';
+    document.getElementById('m3-bk').innerText = tj ? '← Қафо' : '← Назад';
+    document.getElementById('m4-h').innerText = tj ? 'Ташаккур барои фармоиш!' : 'Спасибо за заказ!';
+    document.getElementById('m4-p').innerText = tj ? 'Чеки шумо барои санҷиш фиристода шуд. Дар давоми 5–15 дақиқа меояд!' : 'Чек отправлен на проверку. Пополнение придёт за 5–15 минут!';
+    document.getElementById('m4-b').innerText = tj ? 'Ба фармоишҳои ман' : 'Перейти в мои заказы';
+    document.getElementById('nv-1').innerText = tj ? 'Асосӣ' : 'Главная';
+    document.getElementById('nv-2').innerText = tj ? 'Фармоишҳо' : 'Заказы';
+    document.getElementById('nv-3').innerText = tj ? 'Профил' : 'Профиль';
+    if (curG) drawItems(curG); drawOrders();
+  }
+
+  function togTheme() { st.light = !document.getElementById('chk-t').checked; document.body.classList.toggle('light', st.light); localStorage.setItem('tx_light', st.light ? '1' : '0'); }
+  if (st.light) { document.body.classList.add('light'); document.getElementById('chk-t').checked = false; }
+  setLang(st.lang); updUI(); syncTg(); setInterval(syncTg, 5000);
+</script>
+</body>
+</html>
